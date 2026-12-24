@@ -1,0 +1,5 @@
+# Instalované závislosti
+node_modules/
+
+# Vygenerovaný JavaScript
+dist/
