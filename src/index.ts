@@ -1,19 +1,42 @@
 import { findConfigFiles } from "./config-files.js";
+import { showConfigMenu, selectConfig } from "./config-selector.js";
+import { parseCliArgs } from "./cli-args.js";
+import path from "node:path";
+import { validateConfigFile } from "./config-validator.js";
 
-const currWorkDir = process.cwd();
-//const currWorkDir = import.meta.dirname;
+const appName = "spritelab";
+const currentWorkDir = process.cwd();
 
-function testFindConfigFiles(appName: string) {
-    const files = findConfigFiles(currWorkDir, appName);
-    console.log(`AppName: ${appName} - Found ${files.length} config files":`);
-    for (const file of files) {
-        console.log(`name: ${file.name}, fullPath: ${file.fullPath}, location: ${file.location}`);
+async function getOrDefaut(): Promise<string | undefined> {
+    const cliArgs = parseCliArgs(process.argv.slice(2));
+    let configPath = cliArgs.config;
+    if (configPath === undefined) {
+        const files = findConfigFiles(currentWorkDir, appName);
+
+        if (files.length > 0) {
+            showConfigMenu(files);
+            const selectedConfig = await selectConfig(files);
+            if (selectedConfig) {
+                configPath = selectedConfig.fullPath;
+            }
+        }
     }
-    console.log("--------------------------------------------------");
+    if (configPath !== undefined) {
+        configPath = path.resolve(currentWorkDir, configPath);
+        validateConfigFile(configPath);
+        console.log(`Použitý config: ${configPath}`);
+    }
+    return configPath;
 }
 
-//const pom = findConfigFiles("C:\\", "spritelab");
-testFindConfigFiles("spritelab");
-testFindConfigFiles("spriteLab");
-testFindConfigFiles("SpriteLab");
-testFindConfigFiles("maplab");
+try {
+    await getOrDefaut();
+}
+catch (error) {
+    if (error instanceof Error) {
+        console.error(`Chyba: ${error.message}`);
+        process.exitCode = 1;
+    } else {
+        console.error("Nastala neznámá chyba:", error);
+    }
+}

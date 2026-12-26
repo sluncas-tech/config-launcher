@@ -1,0 +1,33 @@
+import { type ConfigFile } from "./config-files.js";
+import * as readline from "node:readline/promises";
+
+
+export function showConfigMenu(files: ConfigFile[]): void {
+
+    console.log("Dostupné konfigurace:\n\n");
+    files.forEach((file, index) => {
+        console.log(`${index + 1}. ${file.name} [${file.location}]`);
+    });
+    console.log("\n\n0. Zrušit");
+}
+
+export async function selectConfig(files: ConfigFile[]): Promise<ConfigFile | undefined> {
+    const rl = readline.createInterface({
+        input: process.stdin,
+        output: process.stdout
+    });
+    try {
+        while (true) {
+            const input = await rl.question("Vyber číslo konfigurace: ");
+            const testNumber = Number(input);
+            if (Number.isInteger(testNumber)) {
+                if (testNumber === 0) return undefined;
+                if (testNumber >= 1 && testNumber <= files.length) return files[testNumber - 1];
+            }
+            console.log("Neplatný vstup. Zadej celé číslo mezi 0 a " + files.length);
+        }
+    }
+    finally {
+        rl.close();
+    }
+}
