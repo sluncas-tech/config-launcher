@@ -26,7 +26,14 @@ function listConfigFiles(directory: string, location: ConfigFile["location"], pa
     return out;
 }
 
-export function findConfigFiles(directory: string, pattern: RegExp): ConfigFile[] {
+function createConfigPattern(appName: string): RegExp {
+    const escapedAppName = RegExp.escape(appName);
+    return new RegExp(`^${escapedAppName}\\.local(?:\\.[^.]+)?\\.json$`, "i");
+}
+
+export function findConfigFiles(directory: string, appName: string): ConfigFile[] {
+    const pattern = createConfigPattern(appName);
+    
     const resolvedDir = path.resolve(directory);
     const givenDirFiles = listConfigFiles(resolvedDir, "local", pattern);
 
