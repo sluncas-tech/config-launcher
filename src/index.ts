@@ -7,7 +7,7 @@ import { validateConfigFile } from "./config-validator.js";
 const appName = "spritelab";
 const currentWorkDir = process.cwd();
 
-async function getOrDefaut(): Promise<string | undefined> {
+async function selectConfigPath(): Promise<string | undefined> {
     const cliArgs = parseCliArgs(process.argv.slice(2));
     let configPath = cliArgs.config;
     if (configPath === undefined) {
@@ -30,13 +30,13 @@ async function getOrDefaut(): Promise<string | undefined> {
 }
 
 try {
-    await getOrDefaut();
+    await selectConfigPath();
 }
 catch (error) {
     if (error instanceof Error) {
         console.error(`Chyba: ${error.message}`);
-        process.exitCode = 1;
     } else {
         console.error("Nastala neznámá chyba:", error);
     }
+    process.exitCode = 1;
 }
