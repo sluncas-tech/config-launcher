@@ -3,3 +3,4 @@ node_modules/
 
 # Vygenerovaný JavaScript
 dist/
+/.vscode
