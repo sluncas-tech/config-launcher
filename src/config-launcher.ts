@@ -1,5 +1,5 @@
 import { findConfigFiles, type ConfigFile } from "./config-files.js";
-import { showConfigMenu, selectConfig, } from "./config-selector.js";
+import { promptConfigSelection } from "./config-selector.js";
 import { parseCliArgs } from "./cli-args.js";
 import path from "node:path";
 import { validateConfigFile } from "./config-validator.js";
@@ -16,7 +16,7 @@ export async function selectConfigPath(
         appName, 
         directory, 
         args = [], 
-        selector = selectConfig 
+        selector = promptConfigSelection 
     }: ConfigLauncherOptions): Promise<string | undefined> {
 
     const cliArgs = parseCliArgs(args);
@@ -25,7 +25,6 @@ export async function selectConfigPath(
         const files = findConfigFiles(directory, appName);
 
         if (files.length > 0) {
-            showConfigMenu(files);
             const selectedConfig = await selector(files);
             if (selectedConfig) configPath = selectedConfig.fullPath;
         }

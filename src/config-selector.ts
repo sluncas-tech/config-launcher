@@ -1,6 +1,17 @@
 import { type ConfigFile } from "./config-files.js";
 import * as readline from "node:readline/promises";
 
+
+export async function promptConfigSelection(
+    files: ConfigFile[]
+): Promise<ConfigFile | undefined> {
+    // 1. Zobraz nabídku pomocí showConfigMenu(files)
+    showConfigMenu(files);
+    // 2. Vrať výsledek await selectConfig(files)
+    return await selectConfig(files);
+}
+
+
 export function showConfigMenu(files: ConfigFile[]): void {
 
     console.log("Dostupné konfigurace:\n\n");
