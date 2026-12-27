@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { mkdtempSync, writeFileSync, rmSync } from "node:fs";
+import { mkdtempSync, writeFileSync, rmSync, mkdirSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { selectConfigPath } from "./config-launcher.js";
@@ -16,7 +16,7 @@ test("Výběr konfigurace pomocí --config", async () => {
             directory: tempDir, 
             args: ["--config", "test.json"] 
         });
-        assert.strictEqual(result, configPath);
+        assert.equal(result, configPath);
     }
     finally {
         rmSync(tempDir, { recursive: true, force: true });
@@ -46,7 +46,53 @@ test("Automatický výběr konfigurace", async () => {
             args: [],
             selector: async (files) => files[0]
         });
-        assert.strictEqual(result, configPath);
+        assert.equal(result, configPath);
+    }
+    finally {
+        rmSync(tempDir, { recursive: true, force: true });
+    }
+});
+
+test("Pokud jsou dostupné konfigurace a uživatel nabídnutý výběr zruší, launcher vrátí undefined bez vyvolání výjimky.", async () => {
+    const tempDir = mkdtempSync(path.join(tmpdir(), "config-launcher-"));
+
+    try {
+        const configPath = path.join(tempDir, "spritelab.local.json");
+        writeFileSync(configPath, "{}");
+
+        let selectorCalled = false;
+
+        const result = await selectConfigPath({ 
+            appName: "spritelab", 
+            directory: tempDir, 
+            args: [],
+            selector: async () => { selectorCalled = true; return undefined; }
+        });
+        assert.equal(result, undefined);
+        assert.equal(selectorCalled, true);
+    }
+    finally {
+        rmSync(tempDir, { recursive: true, force: true });
+    }
+});
+
+test("Bez dostupných konfigurací se selector nevolá.", async () => {
+    const tempDir = mkdtempSync(path.join(tmpdir(), "config-launcher-"));
+
+    try {
+        const projectDir = path.join(tempDir, "project");
+        mkdirSync(projectDir);
+    
+        let selectorCalled = false;
+
+        const result = await selectConfigPath({ 
+            appName: "spritelab", 
+            directory: projectDir, 
+            args: [],
+            selector: async () => { selectorCalled = true; return undefined; }
+        });
+        assert.equal(result, undefined);
+        assert.equal(selectorCalled, false);
     }
     finally {
         rmSync(tempDir, { recursive: true, force: true });
