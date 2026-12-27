@@ -1,7 +1,11 @@
 import { selectConfigPath } from "./config-launcher.js";
 
 try {
-    const configPath = await selectConfigPath("spritelab", process.cwd(), process.argv.slice(2));
+    const configPath = await selectConfigPath({
+        appName: "spritelab",
+        directory: process.cwd(),
+        args: process.argv.slice(2)
+    });
     console.log("Výsledek:", configPath ?? "žádná konfigurace");
 }
 catch (error) {
