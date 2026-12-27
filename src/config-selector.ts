@@ -1,7 +1,6 @@
 import { type ConfigFile } from "./config-files.js";
 import * as readline from "node:readline/promises";
 
-
 export async function promptConfigSelection(
     files: ConfigFile[]
 ): Promise<ConfigFile | undefined> {
@@ -12,13 +11,14 @@ export async function promptConfigSelection(
 }
 
 
-export function showConfigMenu(files: ConfigFile[]): void {
+export function showConfigMenu(files: ConfigFile[], writeLine: (text: string) => void = console.log): void {
 
-    console.log("Dostupné konfigurace:\n\n");
+    writeLine("Dostupné konfigurace:\n\n");
     files.forEach((file, index) => {
-        console.log(`${index + 1}. ${file.name} [${file.location}]`);
+        writeLine(`${index + 1}. ${file.name} [${file.location}]`);
+        writeLine(`   ${file.fullPath}`);
     });
-    console.log("\n\n0. Zrušit");
+    writeLine("\n\n0. Zrušit");
 }
 
 export async function selectConfig(files: ConfigFile[]): Promise<ConfigFile | undefined> {
