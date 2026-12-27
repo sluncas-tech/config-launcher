@@ -1,7 +1,6 @@
 import { type ConfigFile } from "./config-files.js";
 import * as readline from "node:readline/promises";
 
-
 export function showConfigMenu(files: ConfigFile[]): void {
 
     console.log("Dostupné konfigurace:\n\n");
