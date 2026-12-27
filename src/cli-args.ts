@@ -2,7 +2,7 @@ export interface CliArgs {
     config?: string;
 }
 
-export function parseCliArgs(args: string[]): CliArgs {
+export function parseCliArgs(args: readonly string[]): CliArgs {
     const ret: CliArgs = {};
     for (let i = 0; i < args.length; i++) {
         const arg = args[i];

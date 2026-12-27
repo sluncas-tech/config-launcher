@@ -5,9 +5,9 @@ import path from "node:path";
 import { validateConfigFile } from "./config-validator.js";
 
 export interface ConfigLauncherOptions {
-    appName: string;
-    directory: string;
-    args?: string[];
+    readonly appName: string;
+    readonly directory: string;
+    readonly args?: readonly string[];
 }
 
 export async function selectConfigPath({ appName, directory, args = [] }: ConfigLauncherOptions): Promise<string | undefined> {
