@@ -23,19 +23,17 @@ test("Výpis nabídky rozlišuje umístění konfigurací", () => {
         output.push(text);
     });
 
-    let nextLine : string | undefined = "";
-    
     const localIx = output.findIndex(line => line.includes("spritelab.local.json [local]"));
     assert.notEqual(localIx, -1);
-    
-    nextLine = output[localIx + 1];
-    assert.ok(nextLine !== undefined);
-    assert.ok(nextLine.includes("/project/spritelab.local.json"));
+
+    const nextLocalLine = output[localIx + 1];
+    assert.ok(nextLocalLine !== undefined);
+    assert.ok(nextLocalLine.includes("/project/spritelab.local.json"));
 
     const parentIx = output.findIndex(line => line.includes("spritelab.local.json [parent]"));
     assert.notEqual(parentIx, -1);
-    
-    nextLine = output[parentIx + 1];
-    assert.ok(nextLine !== undefined);
-    assert.ok(nextLine.includes("/spritelab.local.json"));
+
+    const nextParentLine = output[parentIx + 1];
+    assert.ok(nextParentLine !== undefined);
+    assert.ok(nextParentLine.includes("/spritelab.local.json"));
 });

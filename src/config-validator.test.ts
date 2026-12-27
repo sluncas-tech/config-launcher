@@ -8,7 +8,7 @@ import { validateConfigFile } from "./config-validator.js";
 test("Neexistující konfigurační soubor", () => {
     assert.throws(
         () => validateConfigFile("neexistujici-konfigurace-12345.json"),
-        /neexistuje/
+        /Konfigurační soubor '.*\.json' neexistuje$/
     );
 });
 
