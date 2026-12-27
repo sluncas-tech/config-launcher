@@ -25,13 +25,19 @@ test("Výběr konfigurace pomocí --config", async () => {
 });
 
 test("Neexistující konfigurace zadaná pomocí --config", async () => {
+    const nonExistingConfigName = "neexistuje.json";
     assert.rejects(
         selectConfigPath({
             appName: "spritelab",
             directory: process.cwd(),
-            args: ["--config", "neexistuje.json"]
+            args: ["--config", nonExistingConfigName]
         }),
-        /neexistuje/
+        (error: unknown) => {
+            assert.ok(error instanceof Error);
+            assert.ok(error.message.includes(nonExistingConfigName));
+            assert.match(error.message, /neexistuje$/);
+            return true;
+        }
     );
 });
 
